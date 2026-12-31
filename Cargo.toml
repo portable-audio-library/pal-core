@@ -3,6 +3,10 @@ name = "pal-core"
 version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-only"
+description = "A Rust library crate for reading and writing .pal audio archive files."
+documentation = "https://docs.rs/pal-core"
+homepage = "https://github.com/portable-audio-library/pal-core"
+repository = "https://github.com/portable-audio-library/pal-core"
 
 [dependencies]
 ciborium = "0.2.2"
