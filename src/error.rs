@@ -18,6 +18,9 @@ pub enum Error {
     /// Probing or reading audio metadata tags via `lofty` failed.
     #[error("File parse error")]
     FileParse(#[from] lofty::error::FileParseError),
+    /// A requested track index was outside the bounds of the archive's track list.
+    #[error("Out of bounds error")]
+    OutOfBounds,
 }
 
 /// Convenience alias for results using [`enum@Error`].

@@ -76,6 +76,7 @@ use std::{
 
 use lofty::{file::TaggedFileExt, tag::Accessor};
 
+pub mod edit;
 pub mod error;
 pub mod footer;
 pub mod metadata;
@@ -185,6 +186,33 @@ impl<W: Write> PalWriter<W> {
                 .with_length(total_bytes_copied)
                 .with_artist(artist)
                 .with_album(album),
+        );
+        self.blob_current_index += total_bytes_copied;
+
+        Ok(())
+    }
+
+    /// Copies a raw track stream into the archive using caller-supplied [`track::Track`] metadata.
+    ///
+    /// Unlike [`PalWriter::add_track`], this method skips `lofty` tag probing
+    /// and does not require `Seek`. The metadata's `index` and `length` are
+    /// overwritten with the current blob offset and number of bytes copied.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`error::Error::Io`] if reading from `track` or writing to the
+    /// archive fails.
+    pub fn add_track_raw<T: Read>(
+        &mut self,
+        mut track: T,
+        track_metadata: track::Track,
+    ) -> error::Result<()> {
+        let total_bytes_copied = std::io::copy(&mut track, &mut self.writer)?;
+
+        self.metadata.push_track(
+            track_metadata
+                .with_index(self.blob_current_index)
+                .with_length(total_bytes_copied),
         );
         self.blob_current_index += total_bytes_copied;
 
